@@ -471,6 +471,10 @@ state IgniChanneled in W3IgniEntity extends Channeling
 			parent.InitThrown();
 			
 			ChannelIgni();
+			//W3EE - Begin
+			if( caster.GetPlayer().IsSetBonusActive(EISB_Mage) )
+				caster.GetPlayer().HandleMageSetQuen(true);
+			//W3EE - End
 		}
 	}
 	
@@ -549,7 +553,10 @@ state IgniChanneled in W3IgniEntity extends Channeling
 			}		
 		}
 		reusableProjectiles.Clear();
-		
+		//W3EE - Begin
+		if( caster.GetPlayer().IsSetBonusActive(EISB_Mage) )
+			caster.GetPlayer().HandleMageSetQuen(false);
+		//W3EE - End
 		parent.CleanUp();
 	}
 	

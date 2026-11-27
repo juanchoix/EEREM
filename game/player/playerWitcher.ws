@@ -39,18 +39,18 @@ statemachine class W3PlayerWitcher extends CR4Player
 	private saved var expandedCraftingCategories		: array<name>;
 	private saved var craftingFilters 					: SCraftingFilters;
 	private saved var unlockedAppearances				: array<name>;
-	
+
 	
 	private saved var alchemyRecipes 					: array<name>; 					
 	private saved var expandedAlchemyCategories			: array<name>;
 	private saved var alchemyFilters : SCraftingFilters;
-	
+
 	
 	private saved var expandedBestiaryCategories		: array<name>;
-	
+
 	
 	private saved var booksRead 						: array<name>; 					
-	
+
 	
 	private 			var fastAttackCounter, heavyAttackCounter	: int;		
 	private				var isInFrenzy : bool;
@@ -69,13 +69,13 @@ statemachine class W3PlayerWitcher extends CR4Player
 
 	
 	protected saved		var amountOfSetPiecesEquipped			: array<int>;
-	
+
 	
 	public				var canSwitchFocusModeTarget	: bool;
 	protected			var switchFocusModeTargetAllowed : bool;
 		default canSwitchFocusModeTarget = true;
 		default switchFocusModeTargetAllowed = true;
-	
+
 	
 	private editable	var signs						: array< SWitcherSign >;
 	private	saved		var equippedSign				: ESignType;
@@ -96,11 +96,11 @@ statemachine class W3PlayerWitcher extends CR4Player
 	
 	private 			var bDispalyHeavyAttackIndicator 		: bool; 
 	private 			var bDisplayHeavyAttackFirstLevelTimer 	: bool; 
-	public	 			var specialAttackHeavyAllowed 			: bool;	
+	public	 			var specialAttackHeavyAllowed 			: bool;
 	private 			var mutations : bool; //W3EE
 	
 	default mutations = false; //W3EE
-	default bIsCombatActionAllowed = true;	
+	default bIsCombatActionAllowed = true;
 	default bDispalyHeavyAttackIndicator = false; 
 	default bDisplayHeavyAttackFirstLevelTimer = true; 
 
@@ -115,7 +115,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 	private saved var companionNPCTag2		: name;
 
 	private saved var companionNPCIconPath	: string;
-	private saved var companionNPCIconPath2	: string;	
+	private saved var companionNPCIconPath2	: string;
 
 	
 	private 	  saved	var itemSlots					: array<SItemUniqueId>;
@@ -154,7 +154,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 	
 
 	
-	public 				var bShowRadialMenu	: bool;	
+	public 				var bShowRadialMenu	: bool;
 
 	private 			var _HoldBeforeOpenRadialMenuTime : float;
 
@@ -240,7 +240,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 		AddAnimEventCallback( 'DodgeGrazeStart', 'OnAnimEvent_DodgeGrazeStart' );
 		AddAnimEventCallback( 'TriggerFinisherFromAnimEvent', 'OnAnimEvent_TriggerFinisherFromAnimEvent' );
 		//W3EE - End
-		
+
 		amountOfSetPiecesEquipped.Resize( EnumGetMax( 'EItemSetType' ) + 1 );
 
 		runewordInfusionType = ST_None;
@@ -397,7 +397,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 		{
 			FixEquippedMutagens();
 		}
-		
+
 		if ( FactsQuerySum("NewGamePlus") > 0 )
 		{
 			NewGamePlusAdjustDLC1TemerianSet(inv);
@@ -1872,7 +1872,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 		parryTypeTable[AST_Jab][ASD_UpDown] = PT_Jab;
 		parryTypeTable[AST_Jab][ASD_DownUp] = PT_Jab;
 		parryTypeTable[AST_Jab][ASD_LeftRight] = PT_Jab;
-		parryTypeTable[AST_Jab][ASD_RightLeft] = PT_Jab;	
+		parryTypeTable[AST_Jab][ASD_RightLeft] = PT_Jab;
 	}
 
 	
@@ -2013,7 +2013,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 				}
 				break;
 
-			case "Slot4": 
+			case "Slot4":
 				GetItemEquippedOnSlot( EES_Quickslot2, item );
 				if( thePlayer.inv.IsIdValid( item ) )
 				{
@@ -3386,13 +3386,14 @@ statemachine class W3PlayerWitcher extends CR4Player
 					
 					actorVictim.GetCharacterStats().GetAbilities(abs, false);
 					dm = theGame.GetDefinitionsManager();
-					value = GetSkillAttributeValue(S_Sword_s27, 'duration', true, true) * GetSkillLevel(S_Sword_s27);
+					value = GetSkillAttributeValue(S_Sword_s27, 'duration', false, false) * GetSkillLevel(S_Sword_s27);
 					duration = CalculateAttributeValue(value);
 
 					i = 0;
 					while(i<abs.Size())
 					{
-						if(dm.AbilityHasTag(abs[i], theGame.params.TAG_MONSTER_SKILL) && !actorVictim.IsAbilityBlocked(abs[i]))
+						if(dm.AbilityHasTag(abs[i], theGame.params.TAG_MONSTER_SKILL) &&
+						  (!actorVictim.IsAbilityBlocked(abs[i]) || (actorVictim.IsAbilityBlocked(abs[i]) && actorVictim.GetBlockedAbilityCooldown(abs[i]) != -1)))
 						{
 							i+=1;
 						}
@@ -3402,9 +3403,14 @@ statemachine class W3PlayerWitcher extends CR4Player
 						}
 					}
 
-					if(abs.Size() > 0)
+					i = 0;
+					while(i<abs.Size())
 					{
-						actorVictim.BlockAbility(abs[ RandRange(0, abs.Size()) ], true, duration);
+						if (actorVictim.GetBlockedAbilityCooldown(abs[i]) < duration)
+						{
+							actorVictim.BlockAbility(abs[i], true, duration);
+						}
+						i+=1;
 					}
 					
 					ResetCripplingShot();
@@ -4276,7 +4282,9 @@ statemachine class W3PlayerWitcher extends CR4Player
 			}
 			else
 			{
-				if ( IsInCombatAction() && GetBehaviorVariable( 'combatActionType' ) == (int)CAT_Attack )
+
+				if ( IsInCombatAction() && (GetBehaviorVariable( 'combatActionType' ) == (int)CAT_Attack))
+
 				{
 					if ( (CanPlayHitAnim() || !Options().AttackCommitment() || thePlayer.IsCiri()) && IsThreatened() ) //W3EE
 					{
@@ -5214,13 +5222,13 @@ statemachine class W3PlayerWitcher extends CR4Player
 			case EPMT_Mutation7 :
 				//W3EE - Begin
 				/*
+				dm.GetAbilityAttributeValue( 'Mutation7BuffEffect', 'duration', min, max );
+				arrStr.PushBack( NoTrailZeros( min.valueAdditive ) );
+				
+				
 				dm.GetAbilityAttributeValue( 'Mutation7Buff', 'attack_power', min, max );
 				buffPerc = (int) ( 100 * min.valueMultiplicative );
 				arrStr.PushBack( NoTrailZeros( buffPerc ) );
-
-				
-				dm.GetAbilityAttributeValue( 'Mutation7BuffEffect', 'duration', min, max );
-				arrStr.PushBack( NoTrailZeros( min.valueAdditive ) );
 
 				
 				exampleEnemyCount = 11;
@@ -6072,13 +6080,13 @@ statemachine class W3PlayerWitcher extends CR4Player
 		return GetInvalidUniqueId();
 	}
 
-	public function GetHeldSwordEntity() : CWitcherSword
+	public function GetHeldSwordEntity() : CItemEntity
 	{
 		var swordItem : SItemUniqueId;
 		swordItem = GetWitcherPlayer().GetHeldSword();
 		if(swordItem != GetInvalidUniqueId())
 		{
-			return (CWitcherSword)thePlayer.GetInventory().GetItemEntityUnsafe( swordItem );
+			return thePlayer.GetInventory().GetItemEntityUnsafe( swordItem );
 		}
 		return NULL;
 	}
@@ -8294,7 +8302,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 		var potParams : W3PotionParams;
 		var potionParams : SCustomEffectParams;
 		var factPotionParams : W3Potion_Fact_Params;
-		var adrenaline, hpGainValue, duration, finalPotionToxicity, toxicityOffset, toxicityThreshold : float;
+		var adrenaline, hpGainValue, duration, finalPotionToxicity, toxicityOffset, toxicity, toxicityThreshold : float;
 		var ret : EEffectInteract;
 		var effectType : EEffectType;
 		var item : SItemUniqueId;
@@ -8303,7 +8311,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 		var i : int;
 		//var mutagenParams : W3MutagenBuffCustomParams; //W3EE
 		var buffs : array<CBaseGameplayEffect>;
-		var toxicity : W3Effect_Toxicity; //W3EE
+		var toxicityEffect : W3Effect_Toxicity; //W3EE
 		var netflixAbilityName : name; //W3EE
 
 		
@@ -8442,9 +8450,9 @@ statemachine class W3PlayerWitcher extends CR4Player
 				abilityManager.DrainToxicity(finalPotionToxicity * -1.f);
 			}
 			
-			toxicity = (W3Effect_Toxicity)GetBuff(EET_Toxicity);
-			if( toxicity )
-				toxicity.AddToxicityEntry(effectType, finalPotionToxicity, duration);
+			toxicityEffect = (W3Effect_Toxicity)GetBuff(EET_Toxicity);
+			if( toxicityEffect )
+				toxicityEffect.AddToxicityEntry(effectType, finalPotionToxicity, duration);
 			/*
 			if( CanUseSkill( S_Perk_13 ) && !inv.ItemHasTag( item, 'Mutagen' ) )
 			{
@@ -8488,7 +8496,8 @@ statemachine class W3PlayerWitcher extends CR4Player
 
 			
 			toxicityThreshold = thePlayer.GetStatMax(BCS_Toxicity) * GetWitcherPlayer().GetAlchemyS03Threshold();
-			if (CanUseSkill(S_Alchemy_s03) && thePlayer.GetStat(BCS_Toxicity, true) > toxicityThreshold)
+			toxicity = GetWitcherPlayer().GetStat(BCS_Toxicity, false) / GetWitcherPlayer().GetStatMax(BCS_Toxicity);
+			if (CanUseSkill(S_Alchemy_s03) && (toxicity * 100) > toxicityThreshold)
 			{
 				buffs = GetPotionBuffs();
 				for(i=0; i<buffs.Size(); i+=1)
@@ -8914,7 +8923,10 @@ statemachine class W3PlayerWitcher extends CR4Player
 		{
 			disableActionBlend = false;
 		}
+
+
 	}
+
 
 
 	event OnAnimEvent_Sign( animEventName : name, animEventType : EAnimationEventType, animInfo : SAnimationEventAnimInfo )
@@ -8991,7 +9003,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 				if( damage > 0.f )
 				{
 					npc.AddAbility( 'Mutation4BloodDebuff' );
-					ProcessActionMutation4ReturnedDamage( damage, npc, EAHA_ForceNo );					
+					ProcessActionMutation4ReturnedDamage( damage, npc, EAHA_ForceNo );
 					npc.AddTimer( 'RemoveMutation4BloodDebuff', 15.f, , , , , true );
 				}
 			}
@@ -9351,7 +9363,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 			StopAllSkillComboEffectsEx(S_Sword_s24, PreciseBlowsCounterId_Fast);
 			StopAllSkillComboEffectsEx(S_Sword_s24, PreciseBlowsCounterId_Strong);
 		}
-		if(thePlayer.CanUseSkill(S_Sword_s19) && tempLearnedSignSkills.Size() > 0)
+		if(thePlayer.CanUseSkill(S_Sword_s19) && tempLearnedSignSkills.Size() > 0 && !damageAction.IsDoTDamage())
 		{
 			pam = (W3PlayerAbilityManager)abilityManager;
 			for(i=0; i<tempLearnedSignSkills.Size(); i+=1)
@@ -11322,7 +11334,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 			return false;
 
 		
-		if(GetCurrentStateName() != 'Exploration' && /*GetCurrentStateName() != 'Meditation'*/ !IsMeditating() && GetCurrentStateName() != 'MeditationWaiting') //W3EE
+		if(GetCurrentStateName() != 'Exploration' && GetCurrentStateName() != 'Meditation' && GetCurrentStateName() != 'MeditationWaiting')
 			return false;
 
 		
@@ -11342,7 +11354,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 
 		
 		
-		if(!skipMeditationStateCheck && /*currState != 'Meditation'*/ !IsMeditating()) //W3EE
+		if(!skipMeditationStateCheck && currState != 'Meditation')
 			return false;
 
 		
@@ -11351,13 +11363,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 
 		if(!IsActionAllowed( EIAB_MeditationWaiting ))
 			return false;
-		//W3EE - Begin
-		if( IsThreatened() )
-			return false;
-		
-		if( IsOnBoat() || IsInAir() || IsSwimming() )
-			return false;
-		//W3EE - End
+
 		return true;
 	}
 
@@ -11482,7 +11488,6 @@ statemachine class W3PlayerWitcher extends CR4Player
 		SimulateBuffTimePassing(simulatedTime);
 		*/
 		//W3EE - End
-		
 		ApplyWitcherHouseBuffs();
 	}
 
@@ -11502,13 +11507,13 @@ statemachine class W3PlayerWitcher extends CR4Player
 		clockMenu = m;
 		AddTimer('UpdateClockTime',0.1,true);
 	}
-	
+
 	public function MeditationClockStop()
 	{
 		clockMenu = NULL;
 		RemoveTimer('UpdateClockTime');
 	}
-	
+
 	public timer function UpdateClockTime(dt : float, id : int)
 	{
 		if(clockMenu)
@@ -11516,7 +11521,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 		else
 			RemoveTimer('UpdateClockTime');
 	}
-	
+
 	private var waitTimeHour : int;
 	public function SetWaitTargetHour(t : int)
 	{
@@ -11602,7 +11607,6 @@ statemachine class W3PlayerWitcher extends CR4Player
 				DisplayActionDisallowedHudMessage(EIAB_MeditationWaiting, false, false, true, false);
 			}
 		}
-		EndW3EEMeditation(); //W3EE
 	}
 
 	public function Runeword10Triggerred()
@@ -12240,6 +12244,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 			case EISB_Elven_2:			return amountOfSetPiecesEquipped[ EIST_Elven ] >= Options().SetBonusCountSecond();
 			case EISB_Tiger_1:			return amountOfSetPiecesEquipped[ EIST_Tiger ] >= Options().SetBonusCountFirst();
 			case EISB_Tiger_2:			return amountOfSetPiecesEquipped[ EIST_Tiger ] >= Options().SetBonusCountSecond();
+			case EISB_Mage:				return amountOfSetPiecesEquipped[ EIST_Mage ] >= Options().SetBonusCountFirst();
 			case EISB_Viper2:			return amountOfSetPiecesEquipped[ EIST_Viper ] + amountOfSetPiecesEquipped[ EIST_MinorViper ] >= Options().SetBonusCountFirst();
 			case EISB_Viper1:			return amountOfSetPiecesEquipped[ EIST_Viper ] >= Options().SetBonusCountSecond();
 			case EISB_Gothic1:			return amountOfSetPiecesEquipped[ EIST_Gothic ] + IsHelmetEquipped(EIST_Gothic) >= Options().SetBonusCountFirst();
@@ -12492,6 +12497,11 @@ statemachine class W3PlayerWitcher extends CR4Player
 			return EIST_Tiger;
 		}
 		else
+		if( dm.ItemHasTag( itemName, theGame.params.ITEM_SET_TAG_MAGE ) )
+		{
+			return EIST_Mage;
+		}
+		else
 		if( dm.ItemHasTag( itemName, theGame.params.ITEM_SET_TAG_VIPER ) )
 		{
 			if( dm.ItemHasTag(itemName, theGame.params.ITEM_SET_TAG_BONUS) )
@@ -12555,6 +12565,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 				case theGame.params.ITEM_SET_TAG_NEW_MOON:
 				case theGame.params.ITEM_SET_TAG_ELVEN:
 				case theGame.params.ITEM_SET_TAG_TIGER:
+				case theGame.params.ITEM_SET_TAG_MAGE:
 				case theGame.params.ITEM_SET_TAG_GOTHIC:
 				case theGame.params.ITEM_SET_TAG_DIMERITIUM:
 				case theGame.params.ITEM_SET_TAG_METEORITE:
@@ -12686,6 +12697,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 				case EIST_MinorNetflix:		setBonus = EISB_Netflix_1;	break;
 				case EIST_Elven:			setBonus = EISB_Elven_1;	break;
 				case EIST_Tiger:			setBonus = EISB_Tiger_1;	break;
+				case EIST_Mage:				setBonus = EISB_Mage;		break;
 				case EIST_Viper:
 				case EIST_MinorViper:		setBonus = EISB_Viper2;		break;
 				case EIST_Gothic:			setBonus = EISB_Gothic1;		break;
@@ -12758,6 +12770,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 			case EISB_Elven_2:			tempString = "skill_desc_elven_set_ability2"; break;
 			case EISB_Tiger_1:			tempString = "skill_desc_tiger_set_ability1"; break;
 			case EISB_Tiger_2:			tempString = "skill_desc_tiger_set_ability2"; break;
+			case EISB_Mage:				tempString = "skill_desc_mage_set_ability1"; break;
 			case EISB_Viper1:			tempString = "skill_desc_viper_set_ability2"; break;
 			case EISB_Viper2:			tempString = "skill_desc_viper_set_ability1"; break;
 			case EISB_Gothic1:			tempString = "GothicDescription"; break;
@@ -14349,6 +14362,26 @@ statemachine class W3PlayerWitcher extends CR4Player
 	public function ResetSkillCombo(skill:ESkill)
 	{
 		ResetSkillComboEx(skill, -1);
+	}
+
+	public timer function ResetSkillComboAfterGlobalTime_Sword_s22( td : float, id : int )
+	{
+		ResetSkillCombo(S_Sword_s22);
+	}
+
+	public timer function ResetSkillComboAfterGlobalTime_Sword_s23( td : float, id : int )
+	{
+		ResetSkillCombo(S_Sword_s23);
+	}
+
+	public timer function ResetSkillComboAfterGlobalTime_Sword_s24( td : float, id : int )
+	{
+		ResetSkillCombo(S_Sword_s24);
+	}
+
+	public timer function ResetSkillComboAfterGlobalTime_Sword_s25( td : float, id : int )
+	{
+		ResetSkillCombo(S_Sword_s25);
 	}
 
 	public function ResetSkillComboEx(skill:ESkill, counterId:int)
@@ -16183,38 +16216,12 @@ statemachine class W3PlayerWitcher extends CR4Player
 	
 	public function IsMeditating() : bool
 	{
-		return GetCurrentStateName() == 'W3EEMeditation' || GetCurrentStateName() == 'Meditation';
+		return GetCurrentStateName() == 'Meditation';
 	}
 	
-	public function GetMeditationState() : W3PlayerWitcherStateW3EEMeditation
+	public function ManualMeditationFF( enable : bool )
 	{
-		if( GetCurrentStateName() == 'W3EEMeditation' )
-		{
-			return (W3PlayerWitcherStateW3EEMeditation)GetState('W3EEMeditation');
-		}
-		
-		return NULL;
-	}
-	
-	public function MeditationStartFastforwardMenu()
-	{
-		GetMeditationState().SetShouldMeditateMenu(true);
-	}
-	
-	public function MeditationStartFastforward()
-	{
-		GetMeditationState().SetShouldMeditate(true);
-	}
-	
-	public function MeditationEndFastforward()
-	{
-		GetMeditationState().SetShouldMeditate(false);
-	}
-	
-	private var brewingInterrupted : bool;
-	timer function MeditationStartBrewing( dt : float, id : int )
-	{
-		GetMeditationState().SetShouldBrew();
+		((W3PlayerWitcherStateMeditation)GetCurrentState()).ManualMeditationFF(enable);
 	}
 	
 	public function HasNonAlliedActorsNearby() : bool
@@ -16239,6 +16246,7 @@ statemachine class W3PlayerWitcher extends CR4Player
 	}
 	
 	private var noFireCall : bool;
+	default noFireCall = true;
 	public function GetNoFireCall() : bool
 	{
 		return noFireCall;
@@ -16247,61 +16255,6 @@ statemachine class W3PlayerWitcher extends CR4Player
 	public function SetNoFireCall( b: bool )
 	{
 		noFireCall = b;
-	}
-	
-	protected var inMeditationMenu : bool;
-	public function SetInMeditationMenu( b : bool )
-	{
-		inMeditationMenu = b;
-	}
-	
-	timer function StartW3EEMeditationTimer( dt : float, id : int )
-	{
-		if( IsMeditating() )
-		{
-			if( !inMeditationMenu )
-			{
-				theGame.RequestMenuWithBackground( 'MeditationClockMenu', 'MeditationClockMenu' );
-			}
-			else
-			{
-				theGame.CloseMenu('MeditationClockMenu');
-			}
-		}
-		else
-		{
-			noFireCall = true;
-			StartW3EEMeditation();
-		}
-	}
-
-	timer function W3EEMeditationTimer( dt : float, id : int )
-	{
-		if( GetCurrentStateName() != 'W3EEMeditation' )
-		{
-			StartW3EEMeditation();
-		}
-		else
-		{
-			EndW3EEMeditation();
-		}
-	}
-	
-	public function StartW3EEMeditation()
-	{
-		if( GetCurrentStateName() != 'W3EEMeditation' && CanMeditateHere() )
-		{
-			PushState( 'W3EEMeditation' );
-		}
-		else DisplayHudMessage(GetLocStringByKeyExt("menu_cannot_perform_action_here"));
-	}
-	
-	public function EndW3EEMeditation()
-	{
-		if( GetCurrentStateName() == 'W3EEMeditation' && !inMeditationMenu && !GetMeditationState().IsActivelyMeditating() )
-		{
-			PopState();
-		}
 	}
 	
 	public function ManageAlchemyTableBonus()
@@ -16411,6 +16364,30 @@ statemachine class W3PlayerWitcher extends CR4Player
 			params.duration = 10.f * (1.f + 0.2f * GetSkillLevel(S_Magic_s19));
 			params.effectType = EET_Confusion;
 			npcAttacker.AddEffectCustom(params);
+		}
+	}
+	
+	private var mageSetQuenEntity : W3QuenEntity;
+	public function HandleMageSetQuen(activate : bool)
+	{
+		if( activate )
+		{
+			theGame.GameplayFactsSet("MageSetQuen", 1);
+			mageSetQuenEntity = ( W3QuenEntity )GetSignEntity( ST_Quen );
+			if( !mageSetQuenEntity )
+			{
+				mageSetQuenEntity = (W3QuenEntity)theGame.CreateEntity( GetSignTemplate( ST_Quen ), GetWorldPosition(), GetWorldRotation() );
+				mageSetQuenEntity.CreateAttachment( this, 'quen_sphere' );
+			}
+			RestoreQuen( 1000000.f, 20.f, true );
+		}
+		else
+		{
+			if( mageSetQuenEntity )
+			{
+				mageSetQuenEntity.Destroy();
+				theGame.GameplayFactsSet("MageSetQuen", 0);
+			}
 		}
 	}
 	//W3EE - End

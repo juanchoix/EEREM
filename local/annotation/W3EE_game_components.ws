@@ -1506,7 +1506,7 @@ public function HorseCanTakeItem( item : SItemUniqueId, quantity : int, otherInv
 	maxWeight = (int)CalculateAttributeValue(witcher.GetHorseManager().GetHorseAttributeValue('encumbrance', false)) + Options().BaseCWRoach();
 	curWeight = (int)GetCurrentWeight();
 	//Kolaris - Fixed Stashes
-	if( otherInventory.GetItemEncumbrance(item, quantity) + curWeight <= maxWeight || GameplayFactsQuerySum("inFixedStash") > 0 )
+	if( otherInventory.GetItemEncumbrance(item, quantity) + curWeight <= maxWeight || GameplayFactsQuerySum("inFixedStash") > 0 || (Options().HorseDestination() == 2 && Equipment().IsStashableIngredient(GetItemName(item))) )
 		return true;
 		
 	return false;

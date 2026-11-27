@@ -131,8 +131,7 @@ class W3TooltipComponent
 		var armorType			: string;
 		
 		var alchMenu			: CR4AlchemyMenu; //W3EE
-		
-		
+
 		var itemStats 			: array<SAttributeTooltip>;
 		var compStats			: array<SAttributeTooltip>;
 		var isWeaponOrArmor		: bool;
@@ -646,50 +645,13 @@ class W3TooltipComponent
 		
 		AddOilInfo(item, itemInvComponent, tooltipData);
 		AddSocketsInfo(item, itemInvComponent, socketsList);
-		
-		//modFriendlyHUD Begin
-		invItemPriceString = FloatToStringPrec( weightValue, 2 );
-		if(itemInvComponent == m_playerInv)
-		{
-			//-- Seth Tweak --//
-			if( GetCurrentTextLocCode() == "FR" )
-				durabilityValue = wplayer.GetHorseManager().GetInventoryComponent().GetItemQuantityByName(itemName) + wplayer.GetHorseManager().GetInventoryComponent().GetItemQuantityByName(Equipment().GetItemStashVariant(itemName));
-			else
-				durabilityValue = wplayer.GetHorseManager().GetInventoryComponent().GetItemQuantityByName(itemName);
 
-			if(durabilityValue > 0)
-			{
-				tmpStr = "(" + IntToString(durabilityValue) + " " + GetLocStringByKey("Redux_item_quant_on_Roach");
-				durabilityValue = wplayer.GetHorseManager().GetInventoryComponent().GetItemQuantityByName(Equipment().GetItemStashVariant(itemName));
-				if(durabilityValue > 0 && GetCurrentTextLocCode() != "FR")
-				{
-					invItemPriceString = tmpStr + ", " + IntToString(durabilityValue) + " " + GetLocStringByKey("fhud_item_quant_in_stash") + ") " + invItemPriceString;
-				}
-				else
-				{
-					invItemPriceString = tmpStr + ") " + invItemPriceString;
-				}
-			}
-			else
-			{
-				durabilityValue = wplayer.GetHorseManager().GetInventoryComponent().GetItemQuantityByName(Equipment().GetItemStashVariant(itemName));
-				if(durabilityValue > 0)
-				{
-					invItemPriceString = "(" + IntToString(durabilityValue) + " " + GetLocStringByKey("fhud_item_quant_in_stash") + ") " + invItemPriceString;
-				}
-			}
-		}
-		else if(itemInvComponent == m_shopInv)
+		if(weightValue != 0)
 		{
-			durabilityValue = m_playerInv.GetItemQuantityByName(itemName) + wplayer.GetHorseManager().GetInventoryComponent().GetItemQuantityByName(itemName) + wplayer.GetHorseManager().GetInventoryComponent().GetItemQuantityByName(Equipment().GetItemStashVariant(itemName));
-			if(durabilityValue > 0)
-			{
-				invItemPriceString = "(" + IntToString(durabilityValue) + " " + GetLocStringByKey("fhud_item_quant_owned") + ") " + invItemPriceString;
-			}
+			tmpStr = FloatToStringPrec( weightValue, 2 );
+			addGFxItemStat(propsList, "weight", tmpStr, "attribute_name_weight");
 		}
-		addGFxItemStat(propsList, "weight", invItemPriceString, "attribute_name_weight");
-		//modFriendlyHUD End
-		
+				
 		durMult = 1;
 		if ( isArmorOrWeapon && !itemInvComponent.IsItemBolt( item ) )
 		{
@@ -720,20 +682,13 @@ class W3TooltipComponent
 			{
 				invItemPrice = m_shopInv.GetItemSellPrice(item); //W3EE
 				
-				invItemPriceString = invItemPrice;
+				invItemPriceString = GetTooltipQuantity( itemName ) + invItemPrice; // SethTweak
 				
 				if (m_shopInv.GetItemQuantity(item) > 1)
 				{
-					invItemPriceString += " (" + (m_shopInv.GetItemQuantity(item) * invItemPrice) + ")";
+					invItemPriceString += " (" + (m_shopInv.GetItemQuantity(item) * invItemPrice) + ")" + GetTooltipPriceRatio( m_shopInv, item, invItemPrice ); // SethTweak
 				}
-				
-				//modFriendlyHUD Begin
-				weightValue = ((float)invItemPrice)*100.0f;
-				invItemPrice = itemInvComponent.GetItemBasePrice(item);
-				weightValue /= ((float)invItemPrice);
-				invItemPriceString += " [" + invItemPrice + " : " + RoundMath(weightValue) + "%]";
-				//modFriendlyHUD End
-				
+								
 				addGFxItemStat( propsList, "price", "<font color ='#FFFFFF' font face=\"$BoldFont\">" + invItemPriceString + "</font>", "panel_inventory_item_price" );
 			}
 			else
@@ -748,19 +703,12 @@ class W3TooltipComponent
 				}
 				else
 				{
-					invItemPriceString = invItemPrice;
+					invItemPriceString = GetTooltipQuantity( itemName ) + invItemPrice; // SethTweak
 					
 					if (m_playerInv.GetItemQuantity(item) > 1)
 					{
-						invItemPriceString += " (" + (m_playerInv.GetItemQuantity(item) * invItemPrice) + ")";
+						invItemPriceString += " (" + (m_playerInv.GetItemQuantity(item) * invItemPrice) + ")" + GetTooltipPriceRatio( m_playerInv, item, invItemPrice ); // SethTweak
 					}
-					
-					//modFriendlyHUD Begin
-					weightValue = ((float)invItemPrice)*100.0f;
-					invItemPrice = itemInvComponent.GetItemBasePrice(item);
-					weightValue /= ((float)invItemPrice);
-					invItemPriceString += " [" + invItemPrice + " : " + RoundMath(weightValue) + "%]";
-					//modFriendlyHUD End
 					
 					addGFxItemStat( propsList, "price", "<font color ='#FFFFFF' font face=\"$BoldFont\">" + invItemPriceString + "</font>", "panel_inventory_item_price" );
 				}
@@ -769,7 +717,7 @@ class W3TooltipComponent
 		else
 		{
 			invItemPrice = itemInvComponent.GetItemSellPrice( item ); //W3EE
-			invItemPriceString = invItemPrice;
+			invItemPriceString = GetTooltipQuantity( itemName ) + invItemPrice; // SethTweak
 			
 			if (itemInvComponent.GetItemQuantity(item) > 1)
 			{
@@ -1924,8 +1872,8 @@ class W3TooltipComponent
 					abilityDescription = GetLocStringByKeyExt("gwint_card_tooltip_ldr_clear_weather");
 					break;
 				case GwintEffect_PickWeatherCard:
-					abilityName = GetLocStringByKeyExt("gwint_card_tooltip_ldr_pick_weather_title");
-					abilityDescription = GetLocStringByKeyExt("gwint_card_tooltip_ldr_pick_weather");
+					abilityName = GetLocStringByKeyExt("gwint_card_tooltip_ldr_melee_horn_title");		
+					abilityDescription = GetLocStringByKeyExt("gwint_card_tooltip_ldr_pick_weather");	
 					break;
 				case GwintEffect_PickRainCard:
 					abilityName = GetLocStringByKeyExt("gwint_card_tooltip_ldr_pick_rain_title");
@@ -1944,20 +1892,20 @@ class W3TooltipComponent
 					abilityDescription = GetLocStringByKeyExt("gwint_card_tooltip_ldr_view_enemy");
 					break;
 				case GwintEffect_ResurectCard:
-					abilityName = GetLocStringByKeyExt("gwint_card_tooltip_ldr_resurect_title");
-					abilityDescription = GetLocStringByKeyExt("gwint_card_tooltip_ldr_resurect");
+					abilityName = GetLocStringByKeyExt("gwint_card_tooltip_ldr_bin_pick_title");	
+					abilityDescription = GetLocStringByKeyExt("gwint_card_tooltip_ldr_resurect");	
 					break;
 				case GwintEffect_ResurectFromEnemy:
 					abilityName = GetLocStringByKeyExt("gwint_card_tooltip_ldr_resurect_enemy_title");
 					abilityDescription = GetLocStringByKeyExt("gwint_card_tooltip_ldr_resurect_enemy");
 					break;
 				case GwintEffect_Bin2Pick1:
-					abilityName = GetLocStringByKeyExt("gwint_card_tooltip_ldr_bin_pick_title");
-					abilityDescription = GetLocStringByKeyExt("gwint_card_tooltip_ldr_bin_pick");
+					abilityName = GetLocStringByKeyExt("gwint_card_tooltip_ldr_resurect_title");	
+					abilityDescription = GetLocStringByKeyExt("gwint_card_tooltip_ldr_bin_pick");	
 					break;
 				case GwintEffect_MeleeHorn:
-					abilityName = GetLocStringByKeyExt("gwint_card_tooltip_ldr_melee_horn_title");
-					abilityDescription = GetLocStringByKeyExt("gwint_card_tooltip_ldr_melee_horn");
+					abilityName = GetLocStringByKeyExt("gwint_card_tooltip_ldr_pick_weather_title");	
+					abilityDescription = GetLocStringByKeyExt("gwint_card_tooltip_ldr_melee_horn");		
 					break;
 				case GwintEffect_RangedHorn:
 					abilityName = GetLocStringByKeyExt("gwint_card_tooltip_ldr_range_horn_title");

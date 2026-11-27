@@ -441,7 +441,8 @@ import class CDefinitionsManagerAccessor extends CObject
 			ItemHasTag(itemName, theGame.params.ITEM_SET_TAG_DIMERITIUM) ||
 			ItemHasTag(itemName, theGame.params.ITEM_SET_TAG_METEORITE) ||
 			ItemHasTag(itemName, theGame.params.ITEM_SET_TAG_ELVEN) ||
-			ItemHasTag(itemName, theGame.params.ITEM_SET_TAG_TIGER)
+			ItemHasTag(itemName, theGame.params.ITEM_SET_TAG_TIGER) ||
+			ItemHasTag(itemName, theGame.params.ITEM_SET_TAG_MAGE)
 			;
 		//W3EE - End
 	}

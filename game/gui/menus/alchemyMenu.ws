@@ -546,7 +546,8 @@ class CR4AlchemyMenu extends CR4ListBaseMenu
 				//W3EE - End
 				
 				PopulateData();
-				UpdateItemsById(recipeIndex);
+				if(!theGame.GetDefinitionsManager().IsItemSingletonItem(recipe.cookedItemName))
+					UpdateItemsById(recipeIndex);
 				cookedItemName = GetLocStringByKeyExt(m_definitionsManager.GetItemLocalisationKeyName( itemAdjustedName ));
 				showNotification(GetLocStringByKeyExt("panel_crafting_successfully_crafted") + ": " + cookedItemName + " x" + quantity + bonusString); //W3EE
 				OnPlaySoundEvent("gui_crafting_craft_item_complete");

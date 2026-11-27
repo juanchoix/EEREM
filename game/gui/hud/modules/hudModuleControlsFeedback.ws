@@ -692,7 +692,10 @@ class CR4HudModuleControlsFeedback extends CR4HudModuleBase
 				else if ( curAction == 'PanelMeditation' && GetWitcherPlayer().IsMeditating() )
 				{
 					actionLabel = GetLocStringByKeyExt("panel_input_action_clockmenu");
-					labelPrefix = "<font color=\"#FCAD36\">" + bracketOpeningSymbol + GetLocStringByKeyExt("ControlLayout_hold") + bracketClosingSymbol + "</font>";
+					if ( m_lastUsedPCInput )
+						labelPrefix = "";
+					else
+						labelPrefix = "<font color=\"#FCAD36\">" + bracketOpeningSymbol + GetLocStringByKeyExt("ControlLayout_hold") + bracketClosingSymbol + "</font>";
 				}
 				//W3EE - End
 				else if(m_altSignCasting)
@@ -786,33 +789,6 @@ class CR4HudModuleControlsFeedback extends CR4HudModuleBase
 				l_FlashArray.PushBackFlashObject(bindingGFxData);
 				
 				//W3EE - Begin
-				if( curAction == 'PanelMeditation' && GetWitcherPlayer().IsMeditating() )
-				{
-					l_DataFlashObject = m_flashValueStorage.CreateTempFlashObject();
-					bindingGFxData = l_DataFlashObject.CreateFlashObject("red.game.witcher3.data.KeyBindingData");
-					bindingGFxData.SetMemberFlashInt("gamepad_keyCode", outKeys[0] );
-					
-					if (outKeysPC.Size() > 0)
-					{
-						bindingGFxData.SetMemberFlashInt("keyboard_keyCode", outKeysPC[0] );
-					}
-					else
-					{
-						bindingGFxData.SetMemberFlashInt("keyboard_keyCode", 0 );
-					}
-					if (modifier != IK_None)
-					{
-						bindingGFxData.SetMemberFlashInt("altKeyCode", modifier );
-					}
-					actionLabel = GetLocStringByKeyExt("panel_input_action_standup");
-					if ( m_lastUsedPCInput )
-						labelPrefix = "";
-					else
-						labelPrefix = "<font color=\"#FCAD36\">" + bracketOpeningSymbol + StrReplace(GetLocStringByKeyExt("ControlLayout_press")," -","") + bracketClosingSymbol + "</font>";						
-					bindingGFxData.SetMemberFlashString("label", " <font color=\"#FFFFFF\">" + actionLabel + "</font> " + labelPrefix );
-					l_FlashArray.PushBackFlashObject(bindingGFxData);
-				}
-				else
 				if( curAction == 'GI_Decelerate' )
 				{
 					l_DataFlashObject = m_flashValueStorage.CreateTempFlashObject();

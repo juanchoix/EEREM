@@ -282,332 +282,6 @@ import class W3Container extends W3LockableEntity
 		UpdateContainer();
 	}
 	
-	//W3EE - Begin
-	private function IsSpecialContainer() : bool
-	{
-		if( wasSpecial || GetInventory().HasItemByTag('Quest') || HasSpecialItem() || focusModeHighlight == FMV_Clue || factOnContainerOpened != "" || IsLocked() || isDynamic )
-			return true;
-			
-		return false;	
-	}
-
-	private function CheckSpecialStatusChange()
-	{
-		if( !wasSpecial && IsSpecialContainer() )
-		{
-			UnhideContainerItems();
-			wasSpecial=true;
-		}
-	}
-	
-	private function HideContainerItems()
-	{
-		var inv	: CInventoryComponent = GetInventory();
-		var items : array<SItemUniqueId>;
-		var id : SItemUniqueId;
-		var i : int;
-		
-		inv.GetAllItems(items);
-		wasContainerChanged = true;
-		for(i=0; i<items.Size(); i+=1)
-		{
-			if( !(inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW)) && !(inv.ItemHasTag(items[i], 'hiddenItemW3EE')) ) 
-			{
-				inv.AddItemTag(items[i], theGame.params.TAG_DONT_SHOW);
-				inv.AddItemTag(items[i], 'hiddenItemW3EE');
-			}
-		}
-	}
-	
-	private function UnhideContainerItems()
-	{
-		var inv	: CInventoryComponent = GetInventory();
-		var allItems : array<SItemUniqueId>;
-		var i : int;
-		var itemName : name; //Kolaris - Ghost Container Fix
-		
-		wasContainerChanged = false;
-		allItems = inv.GetItemsByTag(theGame.params.TAG_DONT_SHOW);
-		for(i=0; i<allItems.Size(); i+=1)
-		{
-			itemName = inv.GetItemName(allItems[i]);
-			if( !theGame.GetDefinitionsManager().ItemHasTag(itemName, theGame.params.TAG_DONT_SHOW) )
-			{
-				inv.RemoveItemTag(allItems[i], theGame.params.TAG_DONT_SHOW);
-				inv.RemoveItemTag(allItems[i], 'hiddenItemW3EE');
-			}
-		}
-	}
-	
-	private function HasSpecialItem() : bool
-	{
-		var inv	: CInventoryComponent = GetInventory();
-		var items : array<SItemUniqueId>;
-		var i : int;
-		
-		if( HasQuestItem() )
-			return true; 
-		
-		items = inv.GetItemsByName('Crowns');
-		for(i=0; i<items.Size(); i+=1)
-		{
-			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) ) 
-				return true;
-		}
-		
-		items = inv.GetItemsByCategory('gwint');
-		for(i=0; i<items.Size(); i+=1)
-		{
-			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) ) 
-				return true;
-		}
-		
-		items = inv.GetItemsByTag('ReadableItem'); 
-		for(i=0; i<items.Size(); i+=1)
-		{
-			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) ) 
-				return true;
-		}
-		
-		items = inv.GetItemsByTag('mod_crafting');
-		for(i=0; i<items.Size(); i+=1)
-		{
-			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) ) 
-				return true;
-		}
-		
-		items = inv.GetItemsByTag('mod_alchemy');
-		for(i=0; i<items.Size(); i+=1)
-		{
-			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) ) 
-				return true;
-		}
-		
-		items = inv.GetItemsByTag('mod_valuable'); 
-		for(i=0; i<items.Size(); i+=1)
-		{
-			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) ) 
-				return true;
-		}
-		
-		items = inv.GetItemsByTag('Weapon');
-		for(i=0; i<items.Size(); i+=1)
-		{
-			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) && !FactsDoesExist('modNoDuplicates' + NameToString(inv.GetItemName(items[i]))) ) 
-				return true;
-		}
-		
-		items = inv.GetItemsByTag('Armor');
-		for(i=0; i<items.Size(); i+=1)
-		{
-			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) && !FactsDoesExist('modNoDuplicates' + NameToString(inv.GetItemName(items[i]))) ) 
-				return true;
-		}
-		
-		items = inv.GetItemsByTag('mod_horse');
-		for(i=0; i<items.Size(); i+=1)
-		{
-			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) && !FactsDoesExist('modNoDuplicates' + StrReplace(NameToString(inv.GetItemName(items[i])), '_crafted', "")) )
-				return true;
-		}
-		
-		return false;
-	}
-	
-	private function IsDecorativeContainer(): bool
-	{
-		var meshComps : array<CComponent>;
-		var meshComp : CMeshComponent;
-		var i : int;
-		var hadMesh : bool = false;
-		var contInv	: CInventoryComponent = GetInventory();
-		var allItems : array<SItemUniqueId>;
-		
-		if( IsSpecialContainer() )
-		{
-			if( !wasSpecial )
-				UnhideContainerItems();
-				
-			wasSpecial = true;
-			return false;
-		}
-		
-		if( StrContains(ToString(), "levels\novigrad\quests\sq305_scoiatael\phase_1\scoiatael\waypoints\sq305_scoiatael_attack.w2l") )
-		{
-			wasSpecial = true;
-			return false;
-		}
-		
-		meshComps = GetComponentsByClassName('CMeshComponent');
-		for(i=0; i<meshComps.Size(); i+=1)
-		{
-			meshComp = (CMeshComponent)meshComps[i];
-			if( meshComp )
-			{
-				hadMesh = true;
-				if(
-					//TRASHY FURNITURE VELEN WHITE ORCHARD VIZIMA
-					   StrFindFirst(meshComp.mesh,"\barrel_closed_rope.w2mesh") >= 0	
-					|| StrFindFirst(meshComp.mesh,"\bundle.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\crate_cloth.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\sack.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\simple_cupboard.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\crate_cage.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\crate.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_shelf_tall.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\washtub_large.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\wall_shelf_board.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\shelf_medium.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\platform_side_plank_whole1.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\platform_side_plank_whole2.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\tool_rack_wall.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_shelf_short.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\baron_tallboy_bottom_open.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\medium_simple_cupboard.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\fish_basket_2.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\barrel_closed_metal.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\sack_with_holes.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\fish_crate.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\sack_carry.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\detailed_dresser_base_container.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\decorated_bookshelf_big_double.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\big_decorative_cupboard_container.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\decorated_bookshelf_small_double.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\detailed_dresser_rich_container.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\medium_decorative_cupboard_container.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\basic_bookshelf_med_simple.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\small_simple_cupboard_door_container.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\simple_dresser_drawer_container.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\medium_simple_cupboard_container.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\crate_rope.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\shipping_crate_box_old.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\boxes_crate_e.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\boxes_crate_d.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\boxes_crate_f.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_shelf_small.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\barrel_closed_metal_dirty.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\crate_snow.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\wall_shelf_large.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\barrel_shelf.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\barrel_broken_a.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\fish_basket_1.w2mesh") >= 0
-					
-					//KAER MORHEN
-					|| StrFindFirst(meshComp.mesh,"\shipping_crate_box.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\basic_bookshelf_big_double.w2mesh") >= 0
-					
-					//NOVIGRAD
-					|| StrFindFirst(meshComp.mesh,"\rich_shelves_a.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\basic_bookshelf_med_double.w2mesh") >= 0
-					
-					//SKELLIGE
-					|| StrFindFirst(meshComp.mesh,"\wardrobe_a.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\barrel_closed_metal_snow.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\crate_cage_snow.w2mesh") >= 0
-					
-					//OXENFURT
-					|| StrFindFirst(meshComp.mesh,"\decorated_bookshelf_med_double.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\decorated_bookshelf_small_simple.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\simple_dresser_table.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\chest_shelf.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\sack_grain.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\stone_coffin_a.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\stone_coffin_b.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\stone_coffin_c.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\stone_coffin_d.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\rich_shelves_b.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\baron_tallboy_bottom.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\decorated_bookshelf_big_simple.w2mesh") >= 0
-					
-					//TOUSSAINT
-					|| StrFindFirst(meshComp.mesh,"\gen_barrel_closed_rope.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\gen_barrel_closed_metal.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_cupboard_a.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_cupboard_b.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_cupboard_c.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_cupboard_d.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_shelf_a.w2mesh") >= 0 //assumed
-					|| StrFindFirst(meshComp.mesh,"\poor_shelf_b.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_shelf_c.w2mesh") >= 0 //assumed
-					|| StrFindFirst(meshComp.mesh,"\poor_shelf_d.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\gen_cloth_barrel_a.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_commode_a.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_commode_b.w2mesh") >= 0 //assumed
-					|| StrFindFirst(meshComp.mesh,"\poor_commode_c.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_commode_d.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_commode_e.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_commode_f.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\gen_basket_tall.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\gen_crate_open_a.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\gen_crate_open_b.w2mesh") >= 0 //assumed
-					|| StrFindFirst(meshComp.mesh,"\gen_crate_open_c.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\gen_crate_close_a.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\gen_crate_close_b.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_shelf_tall_a.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\gen_bundle.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_wall_shelf_g.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_cabinet_a.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_cabinet_b.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\gen_sack_open_c.w2mesh") >= 0 //grain sack
-					|| StrFindFirst(meshComp.mesh,"\gen_sack_closed.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\gen_sack_carry.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_cabinet_a.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\gen_barrel_destroyed_a.w2mesh") >= 0 //assumed
-					|| StrFindFirst(meshComp.mesh,"\gen_barrel_destroyed_b.w2mesh") >= 0 //assumed
-					|| StrFindFirst(meshComp.mesh,"\gen_barrel_destroyed_c.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\poor_box_a_close.w2mesh") >= 0 //assumed
-					|| StrFindFirst(meshComp.mesh,"\poor_box_b_close.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\bob_catacombs_altar_01.w2mesh") >= 0 //assumed
-					|| StrFindFirst(meshComp.mesh,"\bob_catacombs_altar_02.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\gen_large_pot_e.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\gen_cloth_pile_a.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\gen_cloth_pile_b.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\gen_cloth_pile_c.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\gen_stone_coffin.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\q703_item__wooden_hammer.w2mesh") >= 0 //vanishing hammer used during "Wine is Sacred" quest
-					
-					//TOUSSAINT RICH FURNITURE
-					|| StrFindFirst(meshComp.mesh,"\rich_shelf_tall_a.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\rich_shelf_tall_b.w2mesh") >= 0 //assumed
-					|| StrFindFirst(meshComp.mesh,"\rich_shelf_tall_c.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\rich_shelf_a.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\rich_cupboard_a.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\rich_cupboard_b.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\rich_cupboard_c.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\rich_cupboard_d.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\rich_side_table_a.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\rich_side_table_b.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\rich_side_table_c.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\rich_side_table_d.w2mesh") >= 0 //assumed
-					|| StrFindFirst(meshComp.mesh,"\rich_side_table_e.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\rich_side_table_f.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\rich_wardrobe_a.w2mesh") >= 0
-					
-					//QUESTIONABLE SMALL CHESTS
-					|| StrFindFirst(meshComp.mesh,"\medium_circular_chest_body.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\metal_casket_rusty.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\old_chest_small_container.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\small_round_chest.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\small_round_chest_container.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\medium_circular_chest_container.w2mesh") >= 0
-					|| StrFindFirst(meshComp.mesh,"\drakkar_chest.w2mesh") >= 0
-					
-					//QUESTIONABLE SMALL CHESTS TOUSSAINT
-					|| StrFindFirst(meshComp.mesh,"\poor_chest_a_close.w2mesh") >= 0 //kinda shitty looking
-					|| StrFindFirst(meshComp.mesh,"\poor_chest_b_close.w2mesh") >= 0 //medium shitty looking
-					|| StrFindFirst(meshComp.mesh,"\poor_chest_c_close.w2mesh") >= 0 //looks like shit
-				)
-				return true;
-			}
-		}
-		
-		if( hadMesh )
-			wasSpecial = true;
-			
-		return false;	
-	}
-	//W3EE - End
-	
 	protected final function UpdateContainer()
 	{
 		var medalion		: CComponent;
@@ -778,20 +452,22 @@ import class W3Container extends W3LockableEntity
 	}
 	
 	
-	//W3EE -  Begin
-	public function TakeAllItems(optional j : int)
+	public function TakeAllItems()
 	{
+		var targetInv : CInventoryComponent;
 		var allItems	: array< SItemUniqueId >;
 		var ciriEntity  : W3ReplacerCiri;
-		var i, quantity : int;
+		var i : int;
 		var itemsCategories : array< name >;
 		var category : name;
-		var playerInv, horseInv : CInventoryComponent;
+		var quantity : int; //W3EE
+		var horseInv : CInventoryComponent; //W3EE
 		
-		playerInv = thePlayer.inv;
-		horseInv = GetWitcherPlayer().GetHorseManager().GetInventoryComponent();
 		
-		if( !inv || !playerInv )
+		targetInv = thePlayer.inv;
+		horseInv = GetWitcherPlayer().GetHorseManager().GetInventoryComponent(); //W3EE
+		
+		if( !inv || !targetInv )
 		{
 			return;
 		}
@@ -804,12 +480,13 @@ import class W3Container extends W3LockableEntity
 		{						
 			if( inv.ItemHasTag(allItems[i], 'Lootable' ) || !inv.ItemHasTag(allItems[i], 'NoDrop') && !inv.ItemHasTag(allItems[i], theGame.params.TAG_DONT_SHOW))
 			{
+				//W3EE - Begin
 				if( !(this.HasTag('lootbag')) && inv.ItemHasTag(allItems[i], 'MutagenIngredient') )
 					Experience().AwardAlchemyBrewingXP(1, false, false, false, false, false, true);
 				
 				if( inv.ItemHasTag(allItems[i],'Artifact_weapon') )
 					wasArtifactContainer = true;
-				
+				//W3EE - End
 				inv.NotifyItemLooted( allItems[ i ] );
 				
 				if( inv.ItemHasTag(allItems[i], 'HerbGameplay') )
@@ -825,6 +502,7 @@ import class W3Container extends W3LockableEntity
 				{
 					itemsCategories.PushBack( category );
 				}
+				//W3EE - Begin
 				if( inv.IsItemSingletonItem(allItems[i]) )
 					quantity = inv.SingletonItemGetAmmo(allItems[i]);
 				else
@@ -833,11 +511,10 @@ import class W3Container extends W3LockableEntity
 				if( inv.ShouldHorseLootItem(allItems[i]) && horseInv.HorseCanTakeItem(allItems[i], quantity, inv) )
 					inv.GiveItemTo( horseInv, allItems[i], quantity, true, false, true );
 				else
-					inv.GiveItemTo( playerInv, allItems[i], quantity, true, false, true );
+					inv.GiveItemTo( targetInv, allItems[i], quantity, true, false, true );
+				//W3EE - End
 			}
 		}
-		if(!j || j==0)
-		{
 		if( itemsCategories.Size() == 1 )
 		{
 			PlayItemEquipSound(itemsCategories[0]);
@@ -848,11 +525,9 @@ import class W3Container extends W3LockableEntity
 		}
 		
 		LogChannel( 'ITEMS___', "<<<<<<<<<<<<<< TakeAllItems");
-		}
 		
 		InformClueStash();
 	}
-	//W3EE - End
 	
 	public function Unlock( )
 	{
@@ -973,11 +648,10 @@ import class W3Container extends W3LockableEntity
 			return;
 
 		
-		//W3EE - Begin
-		/*
-		l_autoCorpseLoot = theGame.GetInGameConfigWrapper().GetVarValue('Accessibility', 'AutoLoot') && (W3ActorRemains)(this) && !HasTag('lootbag');
+
+		l_autoCorpseLoot = theGame.GetInGameConfigWrapper().GetVarValue('Accessibility', 'AutoLoot') && (((W3ActorRemains)this && !Options().GetUseLootAnimation()) || ((W3Herb)this && !Options().GetUseHerbAnimation())) && !HasTag('lootbag'); //W3EE
 			
-		if(skipInventoryPanel || usedByCiri || ((W3Herb)this) || l_autoCorpseLoot) 
+		if(skipInventoryPanel || usedByCiri || /*((W3Herb)this) ||*/ l_autoCorpseLoot) //W3EE
 		{
 			
 			if( !thePlayer.IsAnyWeaponHeld() && !thePlayer.IsHoldingItemInLHand() )
@@ -987,7 +661,12 @@ import class W3Container extends W3LockableEntity
 			
 			if (l_autoCorpseLoot && theGame.GetInGameConfigWrapper().GetVarValue('Gameplay', 'LootMergeEnabled'))
 			{
-				FindGameplayEntitiesInRange(l_mergedContainerEntities, this, 15.0f, 100, '', 0, NULL, 'W3ActorRemains');
+				//W3EE - Begin
+				if( (W3Herb)this )
+					FindGameplayEntitiesInRange(l_mergedContainerEntities, this, 15.0f, 100, '', 0, NULL, 'W3Herb');
+				else
+					FindGameplayEntitiesInRange(l_mergedContainerEntities, this, 15.0f, 100, '', 0, NULL, 'W3ActorRemains');
+				//W3EE - End
 				for	( l_containerIndex = 0 ; l_containerIndex < l_mergedContainerEntities.Size(); l_containerIndex += 1 )
 				{
 					
@@ -995,37 +674,17 @@ import class W3Container extends W3LockableEntity
 					{
 						continue;
 					}
-
+					Equipment().AddBonusIngredients(((W3Container)l_mergedContainerEntities[l_containerIndex])); //W3EE
 					((W3Container)l_mergedContainerEntities[l_containerIndex]).TakeAllItems();
 					((W3Container)l_mergedContainerEntities[l_containerIndex]).OnContainerClosed();
 				}
 			}
 			else
 			{
+				Equipment().AddBonusIngredients(this); //W3EE
 				TakeAllItems();
 				OnContainerClosed();			
 			}
-		}
-		else
-		{
-			ShowLoot();
-		}
-		*/
-		//W3EE - End
-		//Plasticmetal - LootTweak ++		
-		if(skipInventoryPanel || usedByCiri || ((W3Herb)this && !Options().GetUseHerbAnimation() ) ) 
-		{
-			
-			if( !thePlayer.IsAnyWeaponHeld() && !thePlayer.IsHoldingItemInLHand() )
-				thePlayer.RaiseEvent('LootHerb');
-			
-
-			if((W3Herb)this && !usedByCiri)
-				Equipment().LootHerb(this);
-			else
-		//Plasticmetal - LootTweak --
-			TakeAllItems();
-			OnContainerClosed();			
 		}
 		else
 		{
@@ -1403,14 +1062,16 @@ import class W3Container extends W3LockableEntity
 	public final function ShowLoot()
 	{
 		var lootData : W3LootPopupData;
-		
+		//W3EE - Begin
+		if( !GetWitcherPlayer().GetAnimManager().PerformLootingAnimation(this) )
+		{
 		lootData = new W3LootPopupData in this;
 		
 		lootData.targetContainer = this;
 		
 		theGame.RequestPopup('LootPopup', lootData);
-		
-		
+		}
+		//W3EE - End
 	}
 	
 	public function IsEmpty() : bool				{ return !inv || inv.IsEmpty(SKIP_NO_DROP_NO_SHOW); }
@@ -1523,7 +1184,379 @@ import class W3Container extends W3LockableEntity
 		EntityHandleSet( usedByClueStash, clueStash );
 	}
 	
-	//Kolaris - Artifact Placement
+	private function ContainerDebug()
+	{
+		var str : string;
+		var i : int;
+		var items : array<SItemUniqueId>;
+		
+		inv.GetAllItems( items );
+		
+		if( IsEmpty() )
+			str += "Is Empty: True";
+		else
+			str += "Is Empty: False";
+		if( HasQuestItem() )
+			str += "<br>Quest Items: True";
+		else
+			str += "<br>Quest Items: False";
+		if( IsSpecialContainer() )
+			str += "<br>Special Container: True";
+		else
+			str += "<br>Special Container: False";
+		if( wasSpecial )
+			str += "<br>Was Special Container: True";
+		else
+			str += "<br>Was Special Container: False";
+		if( CanShowFocusInteractionIcon() )
+			str += "<br>Show Focus Interaction: True";
+		else
+			str += "<br>Show Focus Interaction: False";
+		if( GetSkipInventoryPanel() )
+			str += "<br>Skip Inventory Panel: True";
+		else
+			str += "<br>Skip Inventory Panel: False";
+		
+		str += "<br>Focus Mode Highlight: " + focusModeHighlight;
+		str += "<br>Inject Balance Items: " + allowToInjectBalanceItems;
+		str += "<br>Disable Looting: " + disableLooting;
+		str += "<br>Disable Stealing: " + disableStealing;
+		
+		for(i=0; i<items.Size(); i+=1)
+		{
+			if( inv.ItemHasTag( items[i], theGame.params.TAG_DONT_SHOW ) )
+				str += "<br>Hidden Item: " + inv.GetItemName(items[i]);
+			else
+				str += "<br>Item: " + inv.GetItemName(items[i]);
+		}
+		
+		theGame.GetGuiManager().ShowUserDialogAdv( 0, this.GetReadableName(), str, false, UDB_Ok );
+	}
+	//W3EE - Begin
+	private function IsSpecialContainer() : bool
+	{
+		if( wasSpecial || GetInventory().HasItemByTag('Quest') || HasSpecialItem() || focusModeHighlight == FMV_Clue || factOnContainerOpened != "" || IsLocked() || isDynamic )
+			return true;
+			
+		return false;	
+	}
+
+	private function CheckSpecialStatusChange()
+	{
+		if( !wasSpecial && IsSpecialContainer() )
+		{
+			UnhideContainerItems();
+			wasSpecial=true;
+		}
+	}
+	
+	private function HideContainerItems()
+	{
+		var inv	: CInventoryComponent = GetInventory();
+		var items : array<SItemUniqueId>;
+		var id : SItemUniqueId;
+		var i : int;
+		
+		inv.GetAllItems(items);
+		wasContainerChanged = true;
+		for(i=0; i<items.Size(); i+=1)
+		{
+			if( !(inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW)) && !(inv.ItemHasTag(items[i], 'hiddenItemW3EE')) ) 
+			{
+				inv.AddItemTag(items[i], theGame.params.TAG_DONT_SHOW);
+				inv.AddItemTag(items[i], 'hiddenItemW3EE');
+			}
+		}
+	}
+	
+	private function UnhideContainerItems()
+	{
+		var inv	: CInventoryComponent = GetInventory();
+		var allItems : array<SItemUniqueId>;
+		var i : int;
+		var itemName : name; //Kolaris - Ghost Container Fix
+		
+		wasContainerChanged = false;
+		allItems = inv.GetItemsByTag(theGame.params.TAG_DONT_SHOW);
+		for(i=0; i<allItems.Size(); i+=1)
+		{
+			itemName = inv.GetItemName(allItems[i]);
+			if( !theGame.GetDefinitionsManager().ItemHasTag(itemName, theGame.params.TAG_DONT_SHOW) )
+			{
+				inv.RemoveItemTag(allItems[i], theGame.params.TAG_DONT_SHOW);
+				inv.RemoveItemTag(allItems[i], 'hiddenItemW3EE');
+			}
+		}
+	}
+	
+	private function HasSpecialItem() : bool
+	{
+		var inv	: CInventoryComponent = GetInventory();
+		var items : array<SItemUniqueId>;
+		var i : int;
+		
+		if( HasQuestItem() )
+			return true; 
+		
+		items = inv.GetItemsByName('Crowns');
+		for(i=0; i<items.Size(); i+=1)
+		{
+			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) ) 
+				return true;
+		}
+		
+		items = inv.GetItemsByCategory('gwint');
+		for(i=0; i<items.Size(); i+=1)
+		{
+			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) ) 
+				return true;
+		}
+		
+		items = inv.GetItemsByTag('ReadableItem'); 
+		for(i=0; i<items.Size(); i+=1)
+		{
+			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) ) 
+				return true;
+		}
+		
+		items = inv.GetItemsByTag('mod_crafting');
+		for(i=0; i<items.Size(); i+=1)
+		{
+			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) ) 
+				return true;
+		}
+		
+		items = inv.GetItemsByTag('mod_alchemy');
+		for(i=0; i<items.Size(); i+=1)
+		{
+			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) ) 
+				return true;
+		}
+		
+		items = inv.GetItemsByTag('mod_valuable'); 
+		for(i=0; i<items.Size(); i+=1)
+		{
+			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) ) 
+				return true;
+		}
+		
+		items = inv.GetItemsByTag('Weapon');
+		for(i=0; i<items.Size(); i+=1)
+		{
+			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) && !FactsDoesExist('modNoDuplicates' + NameToString(inv.GetItemName(items[i]))) ) 
+				return true;
+		}
+		
+		items = inv.GetItemsByTag('Armor');
+		for(i=0; i<items.Size(); i+=1)
+		{
+			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) && !FactsDoesExist('modNoDuplicates' + NameToString(inv.GetItemName(items[i]))) ) 
+				return true;
+		}
+		
+		items = inv.GetItemsByTag('mod_horse');
+		for(i=0; i<items.Size(); i+=1)
+		{
+			if( !inv.ItemHasTag(items[i], theGame.params.TAG_DONT_SHOW) && !FactsDoesExist('modNoDuplicates' + StrReplace(NameToString(inv.GetItemName(items[i])), '_crafted', "")) )
+				return true;
+		}
+		
+		return false;
+	}
+	
+	private function IsDecorativeContainer(): bool
+	{
+		var meshComps : array<CComponent>;
+		var meshComp : CMeshComponent;
+		var i : int;
+		var hadMesh : bool = false;
+		var contInv	: CInventoryComponent = GetInventory();
+		var allItems : array<SItemUniqueId>;
+		
+		if( IsSpecialContainer() )
+		{
+			if( !wasSpecial )
+				UnhideContainerItems();
+				
+			wasSpecial = true;
+			return false;
+		}
+		
+		if( StrContains(ToString(), "levels\novigrad\quests\sq305_scoiatael\phase_1\scoiatael\waypoints\sq305_scoiatael_attack.w2l") )
+		{
+			wasSpecial = true;
+			return false;
+		}
+		
+		meshComps = GetComponentsByClassName('CMeshComponent');
+		for(i=0; i<meshComps.Size(); i+=1)
+		{
+			meshComp = (CMeshComponent)meshComps[i];
+			if( meshComp )
+			{
+				hadMesh = true;
+				if(
+					//TRASHY FURNITURE VELEN WHITE ORCHARD VIZIMA
+					   StrFindFirst(meshComp.mesh,"\barrel_closed_rope.w2mesh") >= 0	
+					|| StrFindFirst(meshComp.mesh,"\bundle.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\crate_cloth.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\sack.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\simple_cupboard.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\crate_cage.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\crate.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_shelf_tall.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\washtub_large.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\wall_shelf_board.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\shelf_medium.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\platform_side_plank_whole1.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\platform_side_plank_whole2.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\tool_rack_wall.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_shelf_short.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\baron_tallboy_bottom_open.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\medium_simple_cupboard.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\fish_basket_2.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\barrel_closed_metal.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\sack_with_holes.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\fish_crate.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\sack_carry.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\detailed_dresser_base_container.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\decorated_bookshelf_big_double.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\big_decorative_cupboard_container.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\decorated_bookshelf_small_double.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\detailed_dresser_rich_container.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\medium_decorative_cupboard_container.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\basic_bookshelf_med_simple.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\small_simple_cupboard_door_container.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\simple_dresser_drawer_container.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\medium_simple_cupboard_container.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\crate_rope.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\shipping_crate_box_old.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\boxes_crate_e.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\boxes_crate_d.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\boxes_crate_f.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_shelf_small.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\barrel_closed_metal_dirty.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\crate_snow.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\wall_shelf_large.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\barrel_shelf.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\barrel_broken_a.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\fish_basket_1.w2mesh") >= 0
+					
+					//KAER MORHEN
+					|| StrFindFirst(meshComp.mesh,"\shipping_crate_box.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\basic_bookshelf_big_double.w2mesh") >= 0
+					
+					//NOVIGRAD
+					|| StrFindFirst(meshComp.mesh,"\rich_shelves_a.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\basic_bookshelf_med_double.w2mesh") >= 0
+					
+					//SKELLIGE
+					|| StrFindFirst(meshComp.mesh,"\wardrobe_a.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\barrel_closed_metal_snow.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\crate_cage_snow.w2mesh") >= 0
+					
+					//OXENFURT
+					|| StrFindFirst(meshComp.mesh,"\decorated_bookshelf_med_double.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\decorated_bookshelf_small_simple.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\simple_dresser_table.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\chest_shelf.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\sack_grain.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\stone_coffin_a.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\stone_coffin_b.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\stone_coffin_c.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\stone_coffin_d.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\rich_shelves_b.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\baron_tallboy_bottom.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\decorated_bookshelf_big_simple.w2mesh") >= 0
+					
+					//TOUSSAINT
+					|| StrFindFirst(meshComp.mesh,"\gen_barrel_closed_rope.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\gen_barrel_closed_metal.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_cupboard_a.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_cupboard_b.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_cupboard_c.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_cupboard_d.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_shelf_a.w2mesh") >= 0 //assumed
+					|| StrFindFirst(meshComp.mesh,"\poor_shelf_b.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_shelf_c.w2mesh") >= 0 //assumed
+					|| StrFindFirst(meshComp.mesh,"\poor_shelf_d.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\gen_cloth_barrel_a.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_commode_a.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_commode_b.w2mesh") >= 0 //assumed
+					|| StrFindFirst(meshComp.mesh,"\poor_commode_c.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_commode_d.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_commode_e.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_commode_f.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\gen_basket_tall.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\gen_crate_open_a.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\gen_crate_open_b.w2mesh") >= 0 //assumed
+					|| StrFindFirst(meshComp.mesh,"\gen_crate_open_c.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\gen_crate_close_a.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\gen_crate_close_b.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_shelf_tall_a.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\gen_bundle.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_wall_shelf_g.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_cabinet_a.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_cabinet_b.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\gen_sack_open_c.w2mesh") >= 0 //grain sack
+					|| StrFindFirst(meshComp.mesh,"\gen_sack_closed.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\gen_sack_carry.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_cabinet_a.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\gen_barrel_destroyed_a.w2mesh") >= 0 //assumed
+					|| StrFindFirst(meshComp.mesh,"\gen_barrel_destroyed_b.w2mesh") >= 0 //assumed
+					|| StrFindFirst(meshComp.mesh,"\gen_barrel_destroyed_c.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\poor_box_a_close.w2mesh") >= 0 //assumed
+					|| StrFindFirst(meshComp.mesh,"\poor_box_b_close.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\bob_catacombs_altar_01.w2mesh") >= 0 //assumed
+					|| StrFindFirst(meshComp.mesh,"\bob_catacombs_altar_02.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\gen_large_pot_e.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\gen_cloth_pile_a.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\gen_cloth_pile_b.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\gen_cloth_pile_c.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\gen_stone_coffin.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\q703_item__wooden_hammer.w2mesh") >= 0 //vanishing hammer used during "Wine is Sacred" quest
+					
+					//TOUSSAINT RICH FURNITURE
+					|| StrFindFirst(meshComp.mesh,"\rich_shelf_tall_a.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\rich_shelf_tall_b.w2mesh") >= 0 //assumed
+					|| StrFindFirst(meshComp.mesh,"\rich_shelf_tall_c.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\rich_shelf_a.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\rich_cupboard_a.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\rich_cupboard_b.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\rich_cupboard_c.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\rich_cupboard_d.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\rich_side_table_a.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\rich_side_table_b.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\rich_side_table_c.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\rich_side_table_d.w2mesh") >= 0 //assumed
+					|| StrFindFirst(meshComp.mesh,"\rich_side_table_e.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\rich_side_table_f.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\rich_wardrobe_a.w2mesh") >= 0
+					
+					//QUESTIONABLE SMALL CHESTS
+					|| StrFindFirst(meshComp.mesh,"\medium_circular_chest_body.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\metal_casket_rusty.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\old_chest_small_container.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\small_round_chest.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\small_round_chest_container.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\medium_circular_chest_container.w2mesh") >= 0
+					|| StrFindFirst(meshComp.mesh,"\drakkar_chest.w2mesh") >= 0
+					
+					//QUESTIONABLE SMALL CHESTS TOUSSAINT
+					|| StrFindFirst(meshComp.mesh,"\poor_chest_a_close.w2mesh") >= 0 //kinda shitty looking
+					|| StrFindFirst(meshComp.mesh,"\poor_chest_b_close.w2mesh") >= 0 //medium shitty looking
+					|| StrFindFirst(meshComp.mesh,"\poor_chest_c_close.w2mesh") >= 0 //looks like shit
+				)
+				return true;
+			}
+		}
+		
+		if( hadMesh )
+			wasSpecial = true;
+			
+		return false;	
+	}
+	
 	private function IsArtifactContainer() : bool
 	{
 		if( StrContains(ToString(), "gameplay\containers\_container_definitions\_unique_containers\_artifact_containers") && !( StrContains(ToString(), "ironbound_chest_container__treasure__q2__novigrad") && FactsQuerySum("mq3037_opened_once") > 0 ) )
@@ -1632,53 +1665,5 @@ import class W3Container extends W3LockableEntity
 			}
 		}
 	}
-	
-	private function ContainerDebug()
-	{
-		var str : string;
-		var i : int;
-		var items : array<SItemUniqueId>;
-		
-		inv.GetAllItems( items );
-		
-		if( IsEmpty() )
-			str += "Is Empty: True";
-		else
-			str += "Is Empty: False";
-		if( HasQuestItem() )
-			str += "<br>Quest Items: True";
-		else
-			str += "<br>Quest Items: False";
-		if( IsSpecialContainer() )
-			str += "<br>Special Container: True";
-		else
-			str += "<br>Special Container: False";
-		if( wasSpecial )
-			str += "<br>Was Special Container: True";
-		else
-			str += "<br>Was Special Container: False";
-		if( CanShowFocusInteractionIcon() )
-			str += "<br>Show Focus Interaction: True";
-		else
-			str += "<br>Show Focus Interaction: False";
-		if( GetSkipInventoryPanel() )
-			str += "<br>Skip Inventory Panel: True";
-		else
-			str += "<br>Skip Inventory Panel: False";
-		
-		str += "<br>Focus Mode Highlight: " + focusModeHighlight;
-		str += "<br>Inject Balance Items: " + allowToInjectBalanceItems;
-		str += "<br>Disable Looting: " + disableLooting;
-		str += "<br>Disable Stealing: " + disableStealing;
-		
-		for(i=0; i<items.Size(); i+=1)
-		{
-			if( inv.ItemHasTag( items[i], theGame.params.TAG_DONT_SHOW ) )
-				str += "<br>Hidden Item: " + inv.GetItemName(items[i]);
-			else
-				str += "<br>Item: " + inv.GetItemName(items[i]);
-		}
-		
-		theGame.GetGuiManager().ShowUserDialogAdv( 0, this.GetReadableName(), str, false, UDB_Ok );
-	}
+	//W3EE - End
 }

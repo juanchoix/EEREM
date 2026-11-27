@@ -1,4 +1,4 @@
-﻿quest function CleanQuickStartSkills( optional keepInv : bool )
+quest function CleanQuickStartSkills( optional keepInv : bool )
 {
 	GetWitcherPlayer().Debug_ClearCharacterDevelopment(keepInv);
 	GetWitcherPlayer().DrainFocus( GetWitcherPlayer().GetStatMax(BCS_Focus) );

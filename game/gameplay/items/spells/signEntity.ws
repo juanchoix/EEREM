@@ -987,21 +987,23 @@ state NormalCast in W3SignEntity extends BaseCast
 		//W3EE - Begin
 		/*
 		player = GetWitcherPlayer();
-		if(player)
+		if(player && caster.GetActor() == thePlayer)
 		{
 			
 			currentSign = virtual_parent.GetSignType();
 			hasConvergenceTheoryBuff = player.HasBuff( EET_ConvergenceTheory );
 			
-			if ( currentSign != GetWitcherPlayer().GetLastUsedSign() && player.CanUseSkill(S_Magic_s37) )
+			if ( ( currentSign != player.GetLastUsedSign() || ( player.GetIsLastUsedSignTimerFinished() && !hasConvergenceTheoryBuff ) ) && player.CanUseSkill(S_Magic_s37) )
 			{
 				player.AddEffectDefault( EET_ConvergenceTheory, NULL, "ConvergenceTheoryEffect" );
+				thePlayer.AddTimer( 'StartLastUsedSignTimer', CalculateAttributeValue( GetWitcherPlayer().GetSkillAttributeValue( S_Magic_s37, 'duration', false, false ) ) );
 			}
 			else
 			{
 				if (hasConvergenceTheoryBuff)
 				{
 					GetWitcherPlayer().RemoveBuff( EET_ConvergenceTheory, false, "ConvergenceTheoryEffect" );
+					player.SetIsLastUsedSignTimerFinished( true );
 				}
 			}
 			GetWitcherPlayer().SetLastUsedSign(currentSign);
@@ -1064,7 +1066,7 @@ state Channeling in W3SignEntity extends BaseCast
 			
 			if( virtual_parent.GetSignType() == ST_Quen )
 			{
-				if( playerWitcher.HasBuff(EET_Mutation11Buff) )
+				if( playerWitcher.HasBuff(EET_Mutation11Buff) || theGame.GameplayFactsQuerySum("MageSetQuen") == 1 )
 					mult = 0.f;
 				else if( playerWitcher.HasAbility('Glyphword 24 _Stats', true) )
 					mult -= 0.5f + 0.1f * playerWitcher.GetSkillLevel(S_Magic_s14);
@@ -1092,7 +1094,7 @@ state Channeling in W3SignEntity extends BaseCast
 		theGame.GetBehTreeReactionManager().CreateReactionEventIfPossible( parent.owner.GetActor(), 'CastSignAction', -1, 8.0f, 0.2f, -1, true );
 		theGame.GetBehTreeReactionManager().CreateReactionEventIfPossible( parent, 'CastSignActionFar', -1, 30.0f, -1.f, -1, true );
 		
-		if(player)
+		if(player && caster.GetActor() == thePlayer)
 		{
 			playerWitcher.ResumeStaminaRegen( 'InsideCombatAction' ); //W3EE
 			currentSign = virtual_parent.GetSignType();

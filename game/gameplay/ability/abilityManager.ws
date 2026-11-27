@@ -199,6 +199,21 @@ import abstract class W3AbilityManager extends IScriptable
 		var null : array<name>;
 		return null;
 	}
+
+	public function GetBlockedAbilityCooldown(abilityName : name) : float
+	{
+		var i : int;
+		
+		for(i = blockedAbilities.Size()-1; i>=0; i-=1)
+		{
+			if(blockedAbilities[i].abilityName == abilityName)
+			{
+				return blockedAbilities[i].timeWhenEnabledd;
+			}
+		}
+
+		return -1;
+	}
 	
 	
 	
@@ -577,13 +592,10 @@ import abstract class W3AbilityManager extends IScriptable
 		return GetAttributeRandomizedValue(min, max);
 	}
 	
-	public final function DrainFocus(amount : float, optional dt : float ) //W3EE
+	public final function DrainFocus(amount : float )
 	{
-		//W3EE - Begin
-		if ( dt > 0 )
-			InternalReduceStat(BCS_Focus, amount * dt);
-		else InternalReduceStat(BCS_Focus, amount);
-		//W3EE - End
+		InternalReduceStat(BCS_Focus, amount);
+		OnFocusChanged();
 	}
 	
 	public final function DrainMorale(amount : float )

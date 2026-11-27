@@ -402,11 +402,13 @@ EET_Unused1,
 	EET_MutagenTable,
 	EET_Poise,
 	EET_NPCPoise,
-	EET_Overexertion,
+	EET_Overexertion
 	//W3EE - End
-	
-EET_EffectTypesSize,
-EET_ForceEnumTo16Bit = 10000
+}
+
+function GetEffectRangeEnd() : int
+{
+	return (int)EnumGetMax('EEffectType') + 1;
 }
 
 

@@ -5,14 +5,14 @@
 /***********************************************************************/
 class W3NonPlayerAbilityManager extends W3AbilityManager
 {
-//W3EE
-//	private var weatherBonuses : array<SWeatherBonus>;		
+	//private var weatherBonuses : array<SWeatherBonus>; //W3EE
 
 	public function Init(ownr : CActor, cStats : CCharacterStats, isFromLoad : bool, diff : EDifficultyMode) : bool
 	{
 		var ret : bool;
 		var i : int;
 		var npc : CNewNPC;
+		var inGameConfigWrapper : CInGameConfigWrapper;
 		
 		if(!ownr)
 		{
@@ -29,14 +29,27 @@ class W3NonPlayerAbilityManager extends W3AbilityManager
 		
 		
 		ownr.AddAbility(theGame.params.GLOBAL_ENEMY_ABILITY);
-		//W3EE
-		//weatherBonuses.Clear();
+		
+		//weatherBonuses.Clear(); //W3EE
 		
 		
 		if ( ! isFromLoad )
 		{
+			//W3EE - Begin
+			/*
+			inGameConfigWrapper = (CInGameConfigWrapper)theGame.GetInGameConfigWrapper();		
+			if( inGameConfigWrapper && inGameConfigWrapper.GetVarValue( 'Gameplay', 'LevelBalancing' ) && theGame.GetNewBalancingSystemEnabled() )
+			{
+				npc.AddTimer('AddLevelBonusesBalancing', 0.1, true, false, , true);
+			}
+			else
+			{
+				npc.AddTimer('AddLevelBonuses', 0.1, true, false, , true);
+			}
+			*/
 			npc.AddTimer('AddLevelBonuses', 0.1, true, false, , true);
-			npc.AddTimer('InitWeatherBonus',1);
+			npc.AddTimer('InitWeatherBonus', 1);
+			//W3EE - End
 		}
 		
 		ret = super.Init(ownr,cStats, isFromLoad, diff);
@@ -44,8 +57,8 @@ class W3NonPlayerAbilityManager extends W3AbilityManager
 			return false;
 		
 		InitSkills();
-		//W3EE
-		//InitWeatherBonuses();
+		
+		//InitWeatherBonuses(); //W3EE
 		isInitialized = true;
 		return true;
 	}
@@ -60,9 +73,7 @@ class W3NonPlayerAbilityManager extends W3AbilityManager
 		( (CNewNPC)owner ).SetNpcHealthBar();
 	}
 	protected function OnToxicityChanged(){}
-	//W3EE - Begin
-	protected function OnFocusChanged(){}
-	//W3EE - End
+	protected function OnFocusChanged(){} //W3EE
 	protected function OnAirChanged(){}
 	
 	

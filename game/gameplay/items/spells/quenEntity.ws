@@ -227,7 +227,7 @@ statemachine class W3QuenEntity extends W3SignEntity
 			}
 		}
 		//W3EE - End
-		size = (int)EET_EffectTypesSize;
+		size = GetEffectRangeEnd();
 		for(i=0; i<size; i+=1)
 		{
 			if(IsCriticalEffectType(i) && !dots.Contains(i))
@@ -839,6 +839,12 @@ state ShieldActive in W3QuenEntity extends Active
 				{
 					caster.GetPlayer().QuenImpulse( false, parent, "21", VecHeading(damageData.attacker.GetWorldPosition() - casterActor.GetWorldPosition()) );
 					parent.PlayHitEffect('quen_rebound_sphere_bear_abl2', VecToRotation(damageData.attacker.GetWorldPosition() - casterActor.GetWorldPosition()));
+				}
+				if( caster.GetPlayer().IsSetBonusActive(EISB_Mage) )
+				{
+					theGame.GameplayFactsSet( "ImmolationCast", 1);
+					caster.GetPlayer().CastDesiredSign( ST_Igni, true, false, false, casterActor.GetWorldPosition(), casterActor.GetWorldRotation() );
+					theGame.GameplayFactsSet( "ImmolationCast", 0);
 				}
 			}
 			
@@ -1540,6 +1546,14 @@ state QuenChanneled in W3QuenEntity extends Channeling
 			}
 			
 			damageData.SetEndsQuen(true);
+		}
+		
+		if( caster.GetPlayer().IsSetBonusActive(EISB_Mage) && timeStamp - startTime <= 0.3f )
+		{
+			damageData.SetEndsQuen(true);
+			theGame.GameplayFactsSet( "ImmolationCast", 1);
+			caster.GetPlayer().CastDesiredSign( ST_Igni, true, false, false, casterActor.GetWorldPosition(), casterActor.GetWorldRotation() );
+			theGame.GameplayFactsSet( "ImmolationCast", 0);
 		}
 		//W3EE - End
 	}

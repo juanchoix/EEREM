@@ -284,19 +284,9 @@ class CR4HudModuleRadialMenu extends CR4HudModuleBase
 		{
 			if( m_shown )
 			{
-				//W3EE - Begin
-				if( Options().UsedMeditationState() )
-				{
-				HideRadialMenu();
-				ResetMeditationSavedData();
-				
-				GetWitcherPlayer().AddTimer('W3EEMeditationTimer', 0.3, false);
-				}
-				else
-				{
 				witcher = GetWitcherPlayer();
 				
-				if(witcher.IsActionAllowed(EIAB_OpenMeditation))
+				if(witcher.CanOpenMeditationMenu())
 				{
 					HideRadialMenu();
 					ResetMeditationSavedData();
@@ -314,12 +304,17 @@ class CR4HudModuleRadialMenu extends CR4HudModuleBase
 						return true;
 					}
 				}
+				else if ( witcher.CanReplenishWithoutMeditate() )
+				{
+					thePlayer.DisplayActionDisallowedHudMessage(EIAB_OpenMeditation, , , true );
+					HideRadialMenu();
+					witcher.MeditationRestoring( 0.f );
+				}
 				else
 				{
 					thePlayer.DisplayActionDisallowedHudMessage(EIAB_OpenMeditation, , witcher.IsThreatened(), !witcher.CanMeditateHere(), witcher.IsThreatened());
 				}
-				}
-			}	//W3EE - End
+			}	
 		}
 	}
 	
@@ -831,7 +826,7 @@ class CR4HudModuleRadialMenu extends CR4HudModuleBase
 	{
 		if(force || GetWitcherPlayer().GetEquippedSign() == ST_None)
 		{
-			if(lastItemCategory == 'bomb' && _currentSelection == "slot1")
+			if(lastItemCategory == 'bomb' && _currentSelection == "slot1" && !m_desaturatedFields.Contains("Slot1"))
 			{
 				GetWitcherPlayer().EquipItem( lastSelectedItem, EES_Petard1);
 				GetWitcherPlayer().SelectQuickslotItem( EES_Petard1 );

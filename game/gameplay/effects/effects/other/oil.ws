@@ -72,7 +72,7 @@ class W3Effect_Oil extends CBaseGameplayEffect
 			FactsAdd( 'tut_alch_refill', 1 );
 		}
 		
-		
+		target.RemoveAbilityAll(oilAbility); //W3EE
 		target.GetInventory().RemoveItemCraftedAbility( sword, oilAbility );
 		
 		Show( false );

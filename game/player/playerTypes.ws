@@ -278,6 +278,7 @@ enum EItemSetBonus
 	EISB_Elven_2, //W3EE
 	EISB_Tiger_1, //W3EE
 	EISB_Tiger_2, //W3EE
+	EISB_Mage, //W3EE
 	EISB_Viper1, //W3EE
 	EISB_Viper2, //W3EE
 	EISB_Gothic1, //W3EE
@@ -308,6 +309,7 @@ enum EItemSetType
 	EIST_New_Moon, //W3EE
 	EIST_Elven, //W3EE
 	EIST_Tiger, //W3EE
+	EIST_Mage, //W3EE
 	EIST_Gothic, //W3EE
 	EIST_Dimeritium, //W3EE
 	EIST_Meteorite, //W3EE
@@ -342,6 +344,7 @@ function SetItemNameToType( nam : name ) : EItemSetType
 		case theGame.params.ITEM_SET_TAG_NEW_MOON :			return EIST_New_Moon; //W3EE
 		case theGame.params.ITEM_SET_TAG_ELVEN : 			return EIST_Elven; //W3EE
 		case theGame.params.ITEM_SET_TAG_TIGER : 			return EIST_Tiger; //W3EE
+		case theGame.params.ITEM_SET_TAG_MAGE : 			return EIST_Mage; //W3EE
 		case theGame.params.ITEM_SET_TAG_GOTHIC :			return EIST_Gothic; //W3EE
 		case theGame.params.ITEM_SET_TAG_DIMERITIUM :		return EIST_Dimeritium; //W3EE
 		case theGame.params.ITEM_SET_TAG_METEORITE : 		return EIST_Meteorite; //W3EE

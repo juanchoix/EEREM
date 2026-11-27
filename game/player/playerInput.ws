@@ -19,8 +19,6 @@ class CPlayerInput
 	private var potionUpperHeld, potionLowerHeld : bool;		
 	private var potionModeHold : bool;							
 	
-	private const var KEY_HOLD_WINDOW			: float;	default KEY_HOLD_WINDOW = 0.4; //W3EE
-	
 		default potionModeHold = true;
 		
 	public function Initialize(isFromLoad : bool, optional previousInput : CPlayerInput)
@@ -37,7 +35,8 @@ class CPlayerInput
 		else
 			altSignCasting = false;
 		theInput.RegisterListener( this, 'OnAltQuen', 'AltQuenCasting' );
-
+		
+		
 		if(previousInput)
 		{
 			actionLocks = previousInput.actionLocks;
@@ -199,7 +198,6 @@ class CPlayerInput
 		theInput.RegisterListener( this, 'OnAccessHorseStash', 'OpenStash');
 		theInput.RegisterListener( this, 'OnQuickLoad', 'QuickLoad' );
 		theInput.RegisterListener( this, 'OnCbtJump', 'Jump' );
-		theInput.RegisterListener( this, 'OnHerbGather', 'GatherHerbsHorse' );
 		theInput.RegisterListener( this, 'OnMovementSpeedChange', 'MovementSpdChange' );
 		theInput.RegisterListener( this, 'OnCycleStamPresetFor', 'StamPresetFor' );
 		theInput.RegisterListener( this, 'OnCycleStamPresetRev', 'StamPresetRev' );
@@ -625,12 +623,12 @@ class CPlayerInput
 				thePlayer.rangedWeapon.OnSprintHolster();
 		}
 		//W3EE - Begin
-		if( GetWitcherPlayer().IsMeditating() && Options().UsedMeditationState() )
+		if( GetWitcherPlayer().IsMeditating() )
 		{
 			if( IsPressed( action ) )
-				GetWitcherPlayer().MeditationStartFastforward();
+				GetWitcherPlayer().ManualMeditationFF(true);
 			if( IsReleased( action ) )
-				GetWitcherPlayer().MeditationEndFastforward();
+				GetWitcherPlayer().ManualMeditationFF(false);
 		}
 		//W3EE - End
 	}
@@ -979,30 +977,11 @@ class CPlayerInput
 	
 	event OnCommPanelMeditation( action : SInputAction )
 	{
-		//W3EE - Begin
-		if( Options().UsedMeditationState() )
+		if( IsReleased(action) )
 		{
-			OnHoldToMeditate(action);
 			
-			if( IsPressed(action) )
-			{
-				pressMeditationTime = theGame.GetEngineTimeAsSeconds();
-				thePlayer.AddTimer('StartW3EEMeditationTimer', KEY_HOLD_WINDOW, false);
-			}
-			else
-			if( IsReleased(action) )
-			{
-				thePlayer.RemoveTimer('StartW3EEMeditationTimer');
-			}
+			StartMeditation();
 		}
-		else
-		{
-			if( IsReleased(action) )
-			{
-				StartMeditation();
-			}
-		}
-		//W3EE - End
 	}
 	
 	final function PushMeditationScreen()
@@ -2859,7 +2838,7 @@ class CPlayerInput
 		var arrowEntity : W3ArrowProjectile;
 		var casterEntity : W3PlayerWitcher;
 		var victimEntity : W3PlayerWitcher;
-		var swordEntity:CWitcherSword;
+		var swordEntity:CItemEntity;
 		var pos : Vector;
 		var i : int;
 
@@ -2911,7 +2890,7 @@ class CPlayerInput
 			return;
 		}
 	
-		if( !IsActionAllowed(EIAB_Signs) || GetWitcherPlayer().IsSignBlocked(signType) )
+		if( (!IsActionAllowed(EIAB_Signs) || GetWitcherPlayer().IsSignBlocked(signType)) && !(signType == ST_Aard && thePlayer.IsSwimming()) ) //W3EE
 		{				
 			thePlayer.DisplayActionDisallowedHudMessage(EIAB_Signs);
 			return;
@@ -4004,12 +3983,6 @@ class CPlayerInput
 			thePlayer.substateManager.QueueStateExternal('Jump');
 	}
 	
-	event OnHerbGather( action : SInputAction )
-	{
-		if( IsPressed(action) )
-			Equipment().GatherHerbs();
-	}
-	
 	private saved var movementSpeed : float;	default movementSpeed = 0.9f;
 	public function GetMovementSpeed() : float
 	{
@@ -4152,18 +4125,6 @@ class CPlayerInput
 		else
 		{
 			thePlayer.DisplayActionDisallowedHudMessage(EIAB_OpenInventory);
-		}
-	}
-	
-	private var pressMeditationTime : float;
-	event OnHoldToMeditate( action : SInputAction )
-	{
-		if( IsReleased(action) )
-		{
-			if( theGame.GetEngineTimeAsSeconds() - pressMeditationTime < KEY_HOLD_WINDOW )
-			{
-				thePlayer.AddTimer('W3EEMeditationTimer', 0.1, false);
-			}
 		}
 	}
 	

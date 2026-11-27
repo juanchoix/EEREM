@@ -316,9 +316,12 @@ import class CInventoryComponent extends CComponent
 
     import private final function BalanceItemsWithPlayerLevel( playerLevel : int );
 
-    public function ForceSpawnItemOnStart( itemId : SItemUniqueId ) : bool
+    public function ShouldForceSpawnItemOnStart( itemId : SItemUniqueId ) : bool
 	{
-		return ItemHasTag(itemId, 'MutagenIngredient');
+		
+		
+		
+		return ItemHasTag( itemId, 'MutagenIngredient' ) || GetItemCategory( itemId ) == 'monster_weapon';
 	}	
 
     
@@ -879,10 +882,8 @@ import class CInventoryComponent extends CComponent
 		var i : int;
 		var uiData : SInventoryItemUIData;
 		var isQuestItem : bool;
-		//Plasticmetal - LootTweak ++
-		var hud : CR4ScriptedHud;
-		var message : string;
-		//Plasticmetal - LootTweak --
+		var hud : CR4ScriptedHud; //W3EE
+		var message : string; //W3EE
 
 		
 		if(quantity == 0)
@@ -945,7 +946,6 @@ import class CInventoryComponent extends CComponent
 			}
 			else
 			{
-				//Kolaris - Fixed Stashes
 				if( ItemHasTag(itemId, 'NoShow') && this == GetWitcherPlayer().GetHorseManager().GetInventoryComponent() && Equipment().IsStashableItem(this, itemId) )
 				{
 					if( !ItemHasTag(itemId, 'NoDrop') && !ItemHasTag(itemId, 'NoUse') && !ItemHasTag(itemId, 'EncumbranceOff') && !ItemHasTag(itemId, 'Quest') )
@@ -4868,6 +4868,7 @@ import class CInventoryComponent extends CComponent
 			ItemHasTag(item, theGame.params.ITEM_SET_TAG_METEORITE) ||
 			ItemHasTag(item, theGame.params.ITEM_SET_TAG_ELVEN) ||
 			ItemHasTag(item, theGame.params.ITEM_SET_TAG_TIGER) ||
+			ItemHasTag(item, theGame.params.ITEM_SET_TAG_MAGE) ||
 			ItemHasTag(item, theGame.params.ITEM_SET_TAG_NETFLIX);
 		//W3EE - End
 	}
